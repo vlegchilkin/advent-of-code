@@ -8,6 +8,7 @@ __pycache__/
 readme.src
 /solutions/kotlin/target/
 /solutions/kotlin/test-results/
+/solutions/kotlin/coverage/
 /utils/*.png
 /solutions/kotlin/src/re/
 

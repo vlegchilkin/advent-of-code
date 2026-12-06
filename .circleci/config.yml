@@ -34,9 +34,9 @@ jobs:
       - store_artifacts:
           path: test-results
       - persist_to_workspace:
-          root: coverage-results
+          root: .
           paths:
-            - "*"
+            - coverage-results
   # downloads and compiles once; test nodes get only classes + runtime jars
   build-kotlin:
     resource_class: medium
@@ -57,10 +57,10 @@ jobs:
           paths:
             - ~/.m2/repository
       - persist_to_workspace:
-          root: solutions/kotlin/target
+          root: .
           paths:
-            - classes
-            - dependency
+            - solutions/kotlin/target/classes
+            - solutions/kotlin/target/dependency
   build-kotlin-tests:
     parallelism: 4
     resource_class: medium
@@ -69,7 +69,7 @@ jobs:
     steps:
       - checkout
       - attach_workspace:
-          at: solutions/kotlin/target
+          at: .
       - run:
           name: Run Kotlin tests
           working_directory: solutions/kotlin
@@ -80,12 +80,49 @@ jobs:
               | circleci tests split --split-by=timings --timings-type=classname)
             ARGS=()
             for c in $CLASSES; do ARGS+=("--select-class=$c"); done
-            java -Xmx2560m -cp "target/classes:target/dependency/*" \
+            AGENT=(target/dependency/org.jacoco.agent-*-runtime.jar)
+            java -Xmx2560m \
+              -javaagent:${AGENT[0]}=destfile=coverage/jacoco-$CIRCLE_NODE_INDEX.exec,includes=org.vlegchilkin.* \
+              -cp "target/classes:target/dependency/*" \
               org.junit.platform.console.ConsoleLauncher execute \
               --disable-banner --details=summary --fail-if-no-tests \
               --reports-dir=test-results "${ARGS[@]}"
       - store_test_results:
           path: solutions/kotlin/test-results
+      - persist_to_workspace:
+          root: .
+          paths:
+            - solutions/kotlin/coverage
+  aggregate-kotlin-coverage:
+    resource_class: small
+    docker:
+      - image: cimg/openjdk:21.0
+    steps:
+      - checkout
+      - attach_workspace:
+          at: .
+      - run:
+          name: Build Kotlin Coverage Report
+          working_directory: solutions/kotlin
+          command: |
+            set -eo pipefail
+            JACOCO=(target/dependency/org.jacoco.cli-*-nodeps.jar)
+            OUT=../../coverage-reports
+            mkdir -p $OUT
+            java -jar ${JACOCO[0]} merge coverage/*.exec --destfile coverage/merged.exec --quiet
+            java -jar ${JACOCO[0]} report coverage/merged.exec --quiet \
+              --classfiles target/classes --sourcefiles src \
+              --xml $OUT/jacoco.xml --csv $OUT/jacoco.csv --html $OUT/kotlin-html
+            # line coverage per package
+            awk -F, 'NR>1 { miss[$2]+=$8; cov[$2]+=$9; tm+=$8; tc+=$9 }
+              END { for (p in miss) printf "%-32s %6.1f%%\n", p, 100*cov[p]/(cov[p]+miss[p]) | "sort"
+                    close("sort"); printf "%-32s %6.1f%%\n", "TOTAL (lines)", 100*tc/(tc+tm) }' $OUT/jacoco.csv
+      - store_artifacts:
+          path: coverage-reports
+      - persist_to_workspace:
+          root: .
+          paths:
+            - coverage-reports/jacoco.xml
   aggregate-sonar:
     resource_class: medium
     environment:
@@ -103,7 +140,7 @@ jobs:
           pkg-manager: uv
           args: --locked
       - attach_workspace:
-          at: coverage-results
+          at: .
       - run:
           name: Build Coverage Report
           command: |
@@ -126,7 +163,11 @@ workflows:
       - build-kotlin-tests:
           requires:
             - build-kotlin
+      - aggregate-kotlin-coverage:
+          requires:
+            - build-kotlin-tests
       - aggregate-sonar:
           context: SonarCloud
           requires:
             - build-python-tests
+            - aggregate-kotlin-coverage
