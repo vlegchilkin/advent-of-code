@@ -1,14 +1,10 @@
-[tool.poetry]
-name = "python"
+[project]
+name = "python-solutions"
 version = "0.1.0"
-description = ""
-authors = ["Vitaly Legchilkin <vlegchilkin@gmail.com>"]
-readme = "README.md"
+description = "Python solutions; dependencies live in the root pyproject.toml"
+authors = [{ name = "Vitaly Legchilkin", email = "vlegchilkin@gmail.com" }]
+requires-python = ">=3.12"
+dependencies = []
 
-[tool.poetry.dependencies]
-python = "^3.12"
-
-
-[build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+[tool.uv]
+package = false

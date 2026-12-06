@@ -38,6 +38,9 @@ dev = [
 [tool.uv]
 package = false
 
+[tool.uv.workspace]
+members = ["solutions/python"]
+
 [tool.black]
 line-length = 120
 target-version = ['py312']

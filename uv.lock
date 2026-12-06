@@ -2,6 +2,12 @@ version = 1
 revision = 5
 requires-python = ">=3.12"
 
+[manifest]
+members = [
+    "advent-of-code",
+    "python-solutions",
+]
+
 [[package]]
 name = "addict"
 version = "2.4.0"
@@ -1617,6 +1623,11 @@ sdist = { url = "https://files.pythonhosted.org/packages/ff/70/524200ff00d059fc4
 wheels = [
     { url = "https://files.pythonhosted.org/packages/e7/2d/2ad82a254f697b28910aa18f461ad417c900e49d66c057b8cc8fcc72746c/python_discovery-1.9.10-py3-none-any.whl", hash = "sha256:c58a4bdba347a890db32a2d715025aa7445436dddd117614f1199de00a3d04b9", size = 100527, upload-time = "2026-12-04T15:44:01.173Z" },
 ]
+
+[[package]]
+name = "python-solutions"
+version = "0.1.0"
+source = { virtual = "solutions/python" }
 
 [[package]]
 name = "pytokens"
