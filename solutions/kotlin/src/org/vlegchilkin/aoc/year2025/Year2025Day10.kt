@@ -51,8 +51,7 @@ class Year2025Day10(input: String) : Solution {
   }
 
   override fun partB(): Any {
-    fun solve(machine: Machine): Int {
-      val ctx = Context()
+    fun solve(machine: Machine): Int = Context().use { ctx ->
       val x = machine.buttons.indices.map { ctx.mkIntConst("x$it") }.toTypedArray()
       val a = machine.buttons.mapIndexed { i, button ->
         machine.joltage.indices.map { if (button and (1 shl it) == 0) 0 else 1 }.toTypedArray()
@@ -78,7 +77,7 @@ class Year2025Day10(input: String) : Solution {
       require(opt.Check() === Status.SATISFIABLE) { "No integer solution exists." }
       val model = opt.model
       val result = x.map { model.evaluate(it, false).toString().toInt() }
-      return result.sum()
+      result.sum()
     }
 
     return machines.sumOf { solve(it) }

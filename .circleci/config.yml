@@ -37,7 +37,8 @@ jobs:
           root: coverage-results
           paths:
             - "*"
-  build-kotlin-tests:
+  # downloads and compiles once; test nodes get only classes + runtime jars
+  build-kotlin:
     resource_class: medium
     docker:
       - image: cimg/openjdk:21.0
@@ -48,15 +49,43 @@ jobs:
             - maven-v1-{{ checksum "solutions/kotlin/pom.xml" }}
             - maven-v1-
       - run:
-          name: Run Kotlin tests
+          name: Download dependencies and compile
           working_directory: solutions/kotlin
-          command: mvn -B test
+          command: mvn -B test-compile dependency:copy-dependencies -DincludeScope=test
       - save_cache:
           key: maven-v1-{{ checksum "solutions/kotlin/pom.xml" }}
           paths:
             - ~/.m2/repository
+      - persist_to_workspace:
+          root: solutions/kotlin/target
+          paths:
+            - classes
+            - dependency
+  build-kotlin-tests:
+    parallelism: 4
+    resource_class: medium
+    docker:
+      - image: cimg/openjdk:21.0
+    steps:
+      - checkout
+      - attach_workspace:
+          at: solutions/kotlin/target
+      - run:
+          name: Run Kotlin tests
+          working_directory: solutions/kotlin
+          command: |
+            set -eo pipefail
+            CLASSES=$(circleci tests glob "src/org/vlegchilkin/aoc/year*/Year*Day*.kt" \
+              | sed -E 's#^src/##; s#\.kt$#$Companion#; s#/#.#g' \
+              | circleci tests split --split-by=timings --timings-type=classname)
+            ARGS=()
+            for c in $CLASSES; do ARGS+=("--select-class=$c"); done
+            java -Xmx2560m -cp "target/classes:target/dependency/*" \
+              org.junit.platform.console.ConsoleLauncher execute \
+              --disable-banner --details=summary --fail-if-no-tests \
+              --reports-dir=test-results "${ARGS[@]}"
       - store_test_results:
-          path: solutions/kotlin/target/surefire-reports
+          path: solutions/kotlin/test-results
   aggregate-sonar:
     resource_class: medium
     environment:
@@ -93,7 +122,10 @@ workflows:
   main:
     jobs:
       - build-python-tests
-      - build-kotlin-tests
+      - build-kotlin
+      - build-kotlin-tests:
+          requires:
+            - build-kotlin
       - aggregate-sonar:
           context: SonarCloud
           requires:

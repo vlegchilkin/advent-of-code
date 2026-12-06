@@ -7,6 +7,7 @@ __pycache__/
 # temp files
 readme.src
 /solutions/kotlin/target/
+/solutions/kotlin/test-results/
 /utils/*.png
 /solutions/kotlin/src/re/
 
