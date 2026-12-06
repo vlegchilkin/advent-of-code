@@ -37,6 +37,26 @@ jobs:
           root: coverage-results
           paths:
             - "*"
+  build-kotlin-tests:
+    resource_class: medium
+    docker:
+      - image: cimg/openjdk:21.0
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - maven-v1-{{ checksum "solutions/kotlin/pom.xml" }}
+            - maven-v1-
+      - run:
+          name: Run Kotlin tests
+          working_directory: solutions/kotlin
+          command: mvn -B test
+      - save_cache:
+          key: maven-v1-{{ checksum "solutions/kotlin/pom.xml" }}
+          paths:
+            - ~/.m2/repository
+      - store_test_results:
+          path: solutions/kotlin/target/surefire-reports
   aggregate-sonar:
     resource_class: medium
     environment:
@@ -73,6 +93,7 @@ workflows:
   main:
     jobs:
       - build-aoc-tests
+      - build-kotlin-tests
       - aggregate-sonar:
           context: SonarCloud
           requires:

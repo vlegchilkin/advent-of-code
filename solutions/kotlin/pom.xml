@@ -51,9 +51,10 @@
             <version>0.43.1</version>
         </dependency>
         <dependency>
-            <groupId>io.github.p-org.solvers</groupId>
-            <artifactId>z3</artifactId>
-            <version>4.8.14-v5</version>
+            <!-- bundles native Z3 libs for Linux/macOS/Windows, no local build needed -->
+            <groupId>tools.aqua</groupId>
+            <artifactId>z3-turnkey</artifactId>
+            <version>4.14.0</version>
         </dependency>
     </dependencies>
 
@@ -64,6 +65,16 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.1.2</version>
+                <configuration>
+                    <!-- tests live next to the solutions as companion objects -->
+                    <testClassesDirectory>${project.build.outputDirectory}</testClassesDirectory>
+                    <includes>
+                        <include>**/Year*Day*$Companion.class</include>
+                    </includes>
+                    <excludes>
+                        <exclude/>
+                    </excludes>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.jetbrains.kotlin</groupId>
