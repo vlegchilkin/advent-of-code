@@ -6,7 +6,7 @@
 <a href='day/3'>Day 3: Foggy Forest</a>
 <a href='day/4'>Day 4: Perilous Pier</a>
 <a href='day/5'>Day 5: Rhythmic Factory</a>
-&nbsp;
+<a href='day/6'>Day 6: Obscured Airfield</a>
 &nbsp;
 &nbsp;
 &nbsp;

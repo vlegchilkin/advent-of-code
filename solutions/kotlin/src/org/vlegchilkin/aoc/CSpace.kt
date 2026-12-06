@@ -132,7 +132,33 @@ data class CSpace<T : Any>(var rows: IntRange, var cols: IntRange, val data: Mut
   }
 
   fun objects(): Map<T, List<C>> = this.entries.groupBy({ it.value }, { it.key })
-  fun uniqueObjects(): Map<T, C> = this.map { (k, v) -> v to k }.toMap()
+  fun uniqueObjects(): Map<T, C> = this.map { [k, v] -> v to k }.toMap()
+
+  /** Position of the first cell holding [value], or null if there is none. */
+  fun find(value: T): C? = data.entries.firstOrNull { it.value == value }?.key
+
+  /** Moves every cell (and the rows/cols ranges) by [offset]: what was at (0, 0) ends up at [offset]. */
+  fun shift(offset: C): CSpace<T> = CSpace(
+    rows.first + offset.first..rows.last + offset.first,
+    cols.first + offset.second..cols.last + offset.second,
+    data.mapKeysTo(mutableMapOf()) { it.key + offset },
+  )
+
+  /** Rotates 90° clockwise; the result starts at (0, 0). */
+  fun clockwise(): CSpace<T> = CSpace(
+    0..<colsCount, 0..<rowsCount,
+    data.mapKeysTo(mutableMapOf()) { (it.key.second - cols.first) to (rows.last - it.key.first) },
+  )
+
+  /** Mirrors left-right; the result starts at (0, 0). */
+  fun flip(): CSpace<T> = CSpace(
+    0..<rowsCount, 0..<colsCount,
+    data.mapKeysTo(mutableMapOf()) { (it.key.first - rows.first) to (cols.last - it.key.second) },
+  )
+
+  /** All 8 orientations: rotations 0°, 90°, 180°, 270° clockwise, then the same for the flipped space. */
+  fun orientations(): List<CSpace<T>> =
+    listOf(clone(), flip()).flatMap { base -> generateSequence(base) { it.clockwise() }.take(4) }
 }
 
 fun String.toCSpace(filter: (Char) -> Boolean = { it != '.' }): CSpace<Char> {
@@ -256,6 +282,7 @@ fun CPath.length(): Long {
 fun C.clockwise() = this.second to -this.first
 fun C.mod(other: C): C = this.first.mod(other.first) to this.second.mod(other.second)
 
+operator fun C.div(steps: Int) = this.first / steps to this.second / steps
 operator fun C.times(steps: Int) = this.first * steps to this.second * steps
 operator fun C.unaryMinus(): C = -this.first to -this.second
 operator fun C.plus(direction: Direction): C = this + direction.vector

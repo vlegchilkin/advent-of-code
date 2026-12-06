@@ -20,8 +20,8 @@ abstract class Test(private val year: Int, private val day: Int, val solution: (
 
   @Test
   fun test() {
-    for ((input, output) in getTestCases()) {
-      val (a, b) = solution(input).partAB()
+    for ([input, output] in getTestCases()) {
+      val [a, b] = solution(input).partAB()
       assertEquals(output, a.toString() + "\n" + b.toString() + "\n")
     }
   }
