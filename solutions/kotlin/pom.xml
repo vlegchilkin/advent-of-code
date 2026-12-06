@@ -8,52 +8,53 @@
     <artifactId>kotlin-solutions</artifactId>
     <version>1.0-SNAPSHOT</version>
     <properties>
-        <maven.compiler.source>20</maven.compiler.source>
-        <maven.compiler.target>20</maven.compiler.target>
+        <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <kotlin.version>1.9.20</kotlin.version>
+        <kotlin.version>2.5.0</kotlin.version>
+        <junit.version>6.1.3</junit.version>
+        <jacoco.version>0.8.16</jacoco.version>
     </properties>
     <dependencies>
         <dependency>
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
-            <version>32.1.3-jre</version>
+            <version>33.8.0-jre</version>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-engine</artifactId>
-            <version>5.10.0</version>
+            <version>${junit.version}</version>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-params</artifactId>
-            <version>5.10.0</version>
+            <version>${junit.version}</version>
         </dependency>
         <dependency>
             <!-- lets CI run test batches with plain java, see .circleci/config.yml -->
             <groupId>org.junit.platform</groupId>
             <artifactId>junit-platform-console-standalone</artifactId>
-            <version>1.10.0</version>
+            <version>${junit.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
             <!-- coverage agent + report CLI for CI, see .circleci/config.yml -->
             <groupId>org.jacoco</groupId>
             <artifactId>org.jacoco.agent</artifactId>
-            <version>0.8.13</version>
+            <version>${jacoco.version}</version>
             <classifier>runtime</classifier>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.jacoco</groupId>
             <artifactId>org.jacoco.cli</artifactId>
-            <version>0.8.13</version>
+            <version>${jacoco.version}</version>
             <classifier>nodeps</classifier>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.jetbrains.kotlin</groupId>
-            <artifactId>kotlin-stdlib-jdk8</artifactId>
+            <artifactId>kotlin-stdlib</artifactId>
             <version>${kotlin.version}</version>
         </dependency>
         <dependency>
@@ -70,13 +71,13 @@
         <dependency>
             <groupId>org.ejml</groupId>
             <artifactId>ejml-simple</artifactId>
-            <version>0.43.1</version>
+            <version>0.46.1</version>
         </dependency>
         <dependency>
             <!-- bundles native Z3 libs for Linux/macOS/Windows, no local build needed -->
             <groupId>tools.aqua</groupId>
             <artifactId>z3-turnkey</artifactId>
-            <version>4.14.0</version>
+            <version>5.3.3</version>
         </dependency>
     </dependencies>
 
@@ -86,10 +87,11 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.1.2</version>
+                <version>3.6.1</version>
                 <configuration>
                     <!-- tests live next to the solutions as companion objects -->
                     <testClassesDirectory>${project.build.outputDirectory}</testClassesDirectory>
+                    <argLine>--enable-native-access=ALL-UNNAMED</argLine>
                     <includes>
                         <include>**/Year*Day*$Companion.class</include>
                     </includes>
@@ -112,12 +114,13 @@
                     </execution>
                 </executions>
                 <configuration>
-                    <jvmTarget>1.8</jvmTarget>
+                    <jvmTarget>25</jvmTarget>
                 </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.16.0</version>
                 <executions>
                     <execution>
                         <id>default-compile</id>
@@ -131,6 +134,11 @@
                         </goals>
                     </execution>
                 </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.11.0</version>
             </plugin>
         </plugins>
     </build>

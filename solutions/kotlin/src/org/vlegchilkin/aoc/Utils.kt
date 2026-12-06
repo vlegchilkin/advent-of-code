@@ -5,7 +5,7 @@ import kotlin.reflect.KClass
 
 operator fun <E> List<E>.component6() = this[5]
 
-fun <T> Collection<T>.combinations(size: Int) = sequence {
+fun <T : Any> Collection<T>.combinations(size: Int): Sequence<List<T>> = sequence {
   val s: Set<T> = toSet()
   for (x in Sets.combinations(s, size)) {
     yield(x.toList())
@@ -41,7 +41,7 @@ fun <T : Any> List<String>.toObject(clazz: KClass<T>): T {
       "kotlin.String" -> value
       else -> throw UnsupportedOperationException("${param.type} is not supported")
     }
-  }.toTypedArray()
+  }.toTypedArray<Any>()
   return constructor.call(*args)
 }
 

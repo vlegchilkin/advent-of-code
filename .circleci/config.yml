@@ -41,7 +41,7 @@ jobs:
   build-kotlin:
     resource_class: medium
     docker:
-      - image: cimg/openjdk:21.0
+      - image: cimg/openjdk:25.0
     steps:
       - checkout
       - restore_cache:
@@ -65,7 +65,7 @@ jobs:
     parallelism: 4
     resource_class: medium
     docker:
-      - image: cimg/openjdk:21.0
+      - image: cimg/openjdk:25.0
     steps:
       - checkout
       - attach_workspace:
@@ -81,7 +81,7 @@ jobs:
             ARGS=()
             for c in $CLASSES; do ARGS+=("--select-class=$c"); done
             AGENT=(target/dependency/org.jacoco.agent-*-runtime.jar)
-            java -Xmx2560m \
+            java -Xmx2560m --enable-native-access=ALL-UNNAMED \
               -javaagent:${AGENT[0]}=destfile=coverage/jacoco-$CIRCLE_NODE_INDEX.exec,includes=org.vlegchilkin.* \
               -cp "target/classes:target/dependency/*" \
               org.junit.platform.console.ConsoleLauncher execute \
@@ -96,7 +96,7 @@ jobs:
   aggregate-kotlin-coverage:
     resource_class: small
     docker:
-      - image: cimg/openjdk:21.0
+      - image: cimg/openjdk:25.0
     steps:
       - checkout
       - attach_workspace:
