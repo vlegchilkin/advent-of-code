@@ -38,7 +38,9 @@ jobs:
           paths:
             - "*"
   aggregate-sonar:
-    resource_class: small
+    resource_class: medium
+    environment:
+      SONAR_SCANNER_JAVA_OPTS: -Xmx3g
     executor:
       name: python/default
       tag: "3.14"
