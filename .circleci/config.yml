@@ -5,7 +5,7 @@ orbs:
   sonarcloud: sonarsource/sonarcloud@4.2.0
 
 jobs:
-  build-aoc-tests:
+  build-python-tests:
     parallelism: 8
     resource_class: large
     executor:
@@ -92,9 +92,9 @@ jobs:
 workflows:
   main:
     jobs:
-      - build-aoc-tests
+      - build-python-tests
       - build-kotlin-tests
       - aggregate-sonar:
           context: SonarCloud
           requires:
-            - build-aoc-tests
+            - build-python-tests
