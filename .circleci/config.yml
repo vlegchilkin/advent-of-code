@@ -45,7 +45,8 @@ jobs:
       name: python/default
       tag: "3.14"
     steps:
-      - checkout
+      - checkout:
+          method: full
       - run:
           name: Install uv
           command: command -v uv || pip install --quiet uv
