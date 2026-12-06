@@ -2,7 +2,7 @@
 
 <pre>
 <a href='day/1'>Day 1: Dusty Shed</a>
-&nbsp;
+<a href='day/2'>Day 2: Fulminating Farmland</a>
 &nbsp;
 &nbsp;
 &nbsp;
