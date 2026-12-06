@@ -1,8 +1,8 @@
 version: 2.1
 
 orbs:
-  python: circleci/python@3.0.0
-  sonarcloud: sonarsource/sonarcloud@2.0.0
+  python: circleci/python@4.0.1
+  sonarcloud: sonarsource/sonarcloud@4.2.0
 
 jobs:
   build-aoc-tests:
@@ -10,19 +10,23 @@ jobs:
     resource_class: large
     executor:
       name: python/default
-      tag: "3.12.1"
+      tag: "3.14"
     steps:
       - checkout
+      - run:
+          name: Install uv
+          command: command -v uv || pip install --quiet uv
       - python/install-packages:
-          pkg-manager: poetry
+          pkg-manager: uv
+          args: --locked
       - run:
           name: Run AOC tests
           command: |
             set -e
-            TEST_FILES=$(circleci tests glob "**/*.py" | circleci tests split --split-by=timings)
+            TEST_FILES=$(circleci tests glob "solutions/python/aoc/year_*/day_*.py" | circleci tests split --split-by=timings)
             mkdir -p test-results
             mkdir -p coverage-results
-            poetry run coverage run -m pytest --log-cli-level=INFO --junitxml=test-results/junit.xml $TEST_FILES
+            uv run --no-sync coverage run -m pytest --log-cli-level=INFO --junitxml=test-results/junit.xml $TEST_FILES
             cp test-results/junit.xml coverage-results/junit-$CIRCLE_NODE_INDEX.xml
             cp .coverage coverage-results/.coverage.$CIRCLE_NODE_INDEX
       - store_test_results:
@@ -37,11 +41,15 @@ jobs:
     resource_class: small
     executor:
       name: python/default
-      tag: "3.12.1"
+      tag: "3.14"
     steps:
       - checkout
+      - run:
+          name: Install uv
+          command: command -v uv || pip install --quiet uv
       - python/install-packages:
-          pkg-manager: poetry
+          pkg-manager: uv
+          args: --locked
       - attach_workspace:
           at: coverage-results
       - run:
@@ -51,9 +59,9 @@ jobs:
             mkdir -p test-results
             cp coverage-results/junit*.xml test-results
             mkdir -p coverage-reports
-            poetry run coverage combine coverage-results/.coverage.*
-            poetry run coverage report
-            poetry run coverage xml -o coverage-reports/coverage-overall.xml
+            uv run --no-sync coverage combine coverage-results/.coverage.*
+            uv run --no-sync coverage report
+            uv run --no-sync coverage xml -o coverage-reports/coverage-overall.xml
       - store_artifacts:
           path: coverage-reports
       - sonarcloud/scan

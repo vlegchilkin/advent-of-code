@@ -1,47 +1,46 @@
-[tool.poetry]
+[project]
 name = "advent-of-code"
 version = "0.1.0"
 description = "My 'Advent of Code' solutions"
-authors = ["Vitaly Legchilkin <vlegchilkin@gmail.com>"]
+authors = [{ name = "Vitaly Legchilkin", email = "vlegchilkin@gmail.com" }]
 license = "MIT"
 readme = "README.md"
-
-[tool.poetry.dependencies]
-python = "^3.12"
-requests = "^2.31.0"
-ttp = "^0.9.5"
-addict = "^2.4.0"
-numpy = { version = "*", python = "<3.13" }
-networkx = "^3.2.1"
-matplotlib = "^3.8.2"
-scipy = { version = "*", python = "<3.13" }
-markdownify = "^0.14.1"
-sympy = "^1.12"
-llist = "^0.7.1"
-fonttools = "~4.55.0"
-z3 = "*"
-z3-solver = "*"
-boto = "~2.48.0"
-pydot = "*"
+requires-python = ">=3.12"
+dependencies = [
+    "requests>=2.31.0",
+    "ttp>=0.9.5",
+    "addict>=2.4.0",
+    "numpy",
+    "networkx>=3.2.1",
+    "matplotlib>=3.8.2",
+    "scipy",
+    "markdownify>=0.14.1",
+    "sympy>=1.12",
+    "llist>=0.7.1",
+    "fonttools",
+    "z3-solver",
+    "pydot",
+]
 
 #export CFLAGS="-I $(brew --prefix graphviz)/include"
 #export LDFLAGS="-L $(brew --prefix graphviz)/lib"
 
-[tool.poetry.dev-dependencies]
-aiohttp = "^3.9.1"
-pytest = "^7.4.3"
-pre-commit = { version = "^3.5.0", source = "pypi" }
-black = { extras = ["d"], version = "*", source = "pypi" }
-coverage = { version = "^7.3.2", source = "pypi" }
-html2image = { version = "*", source = "pypi" }
+[dependency-groups]
+dev = [
+    "aiohttp>=3.9.1",
+    "pytest>=9.2",
+    "pre-commit>=3.5.0",
+    "black[d]",
+    "coverage>=7.3.2",
+    "html2image",
+]
 
-[build-system]
-requires = ["poetry-core>=1.0.0"]
-build-backend = "poetry.core.masonry.api"
+[tool.uv]
+package = false
 
 [tool.black]
 line-length = 120
-target-version = ['py311']
+target-version = ['py312']
 
 [tool.pytest.ini_options]
 python_files = "*.py"
