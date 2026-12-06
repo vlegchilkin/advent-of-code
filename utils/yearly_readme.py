@@ -150,4 +150,4 @@ def build_year(year, src=None):
 
 
 if __name__ == "__main__":
-    build_year(2025)
+    build_year(2026)

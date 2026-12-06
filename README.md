@@ -32,7 +32,16 @@ Kotlin:
 [2023](solutions/kotlin/src/org/vlegchilkin/aoc/year2023)
 [2024](solutions/kotlin/src/org/vlegchilkin/aoc/year2024)
 [2025](solutions/kotlin/src/org/vlegchilkin/aoc/year2025)
+[2026](solutions/kotlin/src/org/vlegchilkin/aoc/year2026)
 
+
+</div>
+
+<div align="left">
+
+## [2026](resources/2026)
+
+[<img src="resources/2026/progress.png" width="530px">](resources/2026)
 
 </div>
 
