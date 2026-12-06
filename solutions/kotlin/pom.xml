@@ -74,10 +74,11 @@
             <version>0.46.1</version>
         </dependency>
         <dependency>
-            <!-- bundles native Z3 libs for Linux/macOS/Windows, no local build needed -->
+            <!-- bundles native Z3 libs for Linux/macOS/Windows, no local build needed.
+                 5.x Linux libs need glibc 2.38, CI's cimg/openjdk (Ubuntu 22.04) has 2.35 -->
             <groupId>tools.aqua</groupId>
             <artifactId>z3-turnkey</artifactId>
-            <version>5.3.3</version>
+            <version>4.14.1</version>
         </dependency>
     </dependencies>
 
